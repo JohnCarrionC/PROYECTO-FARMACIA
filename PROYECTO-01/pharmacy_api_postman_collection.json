@@ -1,0 +1,301 @@
+{
+  "info": {
+    "name": "FarmaCare API - Colección de Pruebas Postman",
+    "_postman_id": "b3e945c7-9812-4c28-9410-d87635bf9821",
+    "description": "Colección completa de endpoints para el Sistema de Ventas de Farmacia con Lotes, Vencimientos (FEFO) y Transacciones ACID.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Medicamentos",
+      "item": [
+        {
+          "name": "Listar todos los medicamentos (Con Stock)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/medicines",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "medicines"]
+            }
+          }
+        },
+        {
+          "name": "Filtrar por medicamentos con Receta Obligatoria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/medicines?requiresPrescription=true",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "medicines"],
+              "query": [
+                { "key": "requiresPrescription", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtrar medicamentos con Stock Bajo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/medicines?lowStock=true",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "medicines"],
+              "query": [
+                { "key": "lowStock", "value": "true" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener Medicamento por ID (Con sus Lotes)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/medicines/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "medicines", "1"]
+            }
+          }
+        },
+        {
+          "name": "Registrar Nuevo Medicamento (con lote inicial)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Loratadina 10mg\",\n  \"genericName\": \"Loratadina\",\n  \"category\": \"Antihistamínicos\",\n  \"presentation\": \"Caja x 30 Tabletas\",\n  \"laboratory\": \"Genfar\",\n  \"price\": 14.50,\n  \"costPrice\": 7.00,\n  \"requiresPrescription\": false,\n  \"minStockAlert\": 15,\n  \"barcode\": \"7750123450999\",\n  \"description\": \"Antialérgico antihistamínico para rinitis y conjuntivitis alérgica.\",\n  \"initialBatch\": {\n    \"lotNumber\": \"LT-LOR-2601\",\n    \"manufactureDate\": \"2026-01-15\",\n    \"expiryDate\": \"2028-06-30\",\n    \"quantity\": 50\n  }\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/medicines",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "medicines"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Lotes y Vencimientos",
+      "item": [
+        {
+          "name": "Listar todos los Lotes (Con Semáforo de Riesgo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/batches",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "batches"]
+            }
+          }
+        },
+        {
+          "name": "Alerta Sanitaria: Lotes Próximos a Vencer (60 días)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/batches/expiring-soon?days=60",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "batches", "expiring-soon"],
+              "query": [{ "key": "days", "value": "60" }]
+            }
+          }
+        },
+        {
+          "name": "Lotes Vencidos (Para Retiro)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/batches/expired",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "batches", "expired"]
+            }
+          }
+        },
+        {
+          "name": "Registrar Nuevo Lote",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medicineId\": 1,\n  \"lotNumber\": \"LT-AMX-2605\",\n  \"manufactureDate\": \"2026-02-01\",\n  \"expiryDate\": \"2028-12-31\",\n  \"quantity\": 100,\n  \"notes\": \"Lote recibido de droguería central\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/batches",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "batches"]
+            }
+          }
+        },
+        {
+          "name": "Cambiar Estado de Lote a Cuarentena",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"QUARANTINE\",\n  \"notes\": \"Inmovilizado por observación de empaque\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/batches/1/status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "batches", "1", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Pacientes y Clientes",
+      "item": [
+        {
+          "name": "Listar todos los Pacientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/customers",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "customers"]
+            }
+          }
+        },
+        {
+          "name": "Registrar Nuevo Paciente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gabriela Soto Mendoza\",\n  \"documentNumber\": \"78945612\",\n  \"email\": \"gabriela.soto@gmail.com\",\n  \"phone\": \"+51 912837465\",\n  \"insuranceProvider\": \"Sanitas\",\n  \"allergies\": \"Ninguna\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/customers",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "customers"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Ventas y Dispensación (FEFO)",
+      "item": [
+        {
+          "name": "Registrar Venta con Despacho Automático FEFO",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"paymentMethod\": \"EFECTIVO\",\n  \"prescriptionDoctor\": \"Dr. Roberto Sánchez (CMP: 45892)\",\n  \"prescriptionLicense\": \"CMP-45892\",\n  \"items\": [\n    {\n      \"medicineId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"medicineId\": 3,\n      \"quantity\": 3\n    }\n  ],\n  \"notes\": \"Paciente con indicación de tomar cada 8 horas\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/sales",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "sales"]
+            }
+          }
+        },
+        {
+          "name": "Consultar Historial de Ventas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/sales",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "sales"]
+            }
+          }
+        },
+        {
+          "name": "Obtener Boleta Detallada por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/sales/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "sales", "1"]
+            }
+          }
+        },
+        {
+          "name": "Anular Venta y Reintegrar Lotes",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/sales/1/cancel",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "sales", "1", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Dashboard y Estadísticas",
+      "item": [
+        {
+          "name": "Obtener KPIs y Alertas Sanitarias del Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/dashboard/stats",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["api", "dashboard", "stats"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
